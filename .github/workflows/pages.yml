@@ -1,0 +1,70 @@
+name: Deploy Interactive Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate root index.html from all HTML decks
+        run: |
+          python3 - << 'EOF'
+          import os, re, html
+          items = []
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = sorted([d for d in dirs if not d.startswith('.')])
+              for f in sorted(files):
+                  if f.endswith('.html') and not (root == '.' and f == 'index.html'):
+                      p = os.path.join(root, f).lstrip('./').replace('\\', '/')
+                      text = open(p, encoding='utf-8', errors='ignore').read()
+                      m = re.search(r'<title>(.*?)</title>', text, re.S | re.I)
+                      title = html.escape(m.group(1).strip()) if m else p
+                      href = './' + p[:-10] if p.endswith('/index.html') else './' + p
+                      items.append(f'<a class="card" href="{href}"><div class="t">{title}</div><div class="p">{p}</div></a>')
+          cards = ''.join(items) if items else '<p style="color:#6c675e">尚無互動簡報頁面。</p>'
+          page = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>全面知識管理|簡報整理區</title>
+          <style>
+            body{{margin:0;background:#F6F3EB;color:#35322D;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+            background-image:radial-gradient(rgba(74,69,62,.06) 1px,transparent 0);background-size:24px 24px;}}
+            main{{max-width:760px;margin:48px auto;padding:0 18px;}}
+            h1{{font-family:"Kaiti TC","DFKai-SB",Georgia,serif;font-size:28px;margin-bottom:8px;}}
+            .sub{{color:#645F57;font-size:14px;margin-bottom:24px;}}
+            .grid{{display:grid;gap:14px;}}
+            .card{{display:block;text-decoration:none;color:inherit;background:#FCFBF7;border:1.8px solid #4A453E;
+            border-radius:20px 6px 16px 8px / 7px 18px 6px 20px;padding:16px 18px;box-shadow:3px 4px 0 rgba(53,50,45,.12);transition:transform .15s;}}
+            .card:hover{{transform:translate(-1px,-1px);background:#F4ECD7;}}
+            .t{{font-weight:700;font-size:16px;margin-bottom:4px;}}
+            .p{{font-size:12px;color:#645F57;font-family:monospace;}}
+          </style></head><body><main>
+          <h1>全面知識管理|簡報整理區</h1>
+          <div class="sub">自動彙整本專案所有互動式網頁（共 {len(items)} 份）</div>
+          <div class="grid">{cards}</div></main></body></html>"""
+          open('index.html', 'w', encoding='utf-8').write(page)
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
