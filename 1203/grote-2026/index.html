@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>馴服失控的黑箱｜Grote, Parker &amp; Crowston (2026, AMR) 控制－問責對齊理論</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --paper-bg: #F6F3EB;
+      --paper-card: #FCFBF7;
+      --paper-tint: #EFECE2;
+      --ink-main: #35322D;
+      --ink-muted: #645F57;
+      --ink-light: #928B80;
+      --line-pencil: #CFC8B8;
+      --line-ink: #4A453E;
+      --sage: #6A8270;        --sage-soft: #E4ECE5;
+      --terracotta: #B67463;  --terracotta-soft: #F4E5E0;
+      --slate: #61798A;       --slate-soft: #E2EAF0;
+      --ochre: #BC9C5E;       --ochre-soft: #F4ECD7;
+      --plum: #877283;        --plum-soft: #ECE5EB;
+    }
+
+    html.dark-sketch {
+      --paper-bg: #22211E;    --paper-card: #2B2925;  --paper-tint: #35322C;
+      --ink-main: #EAE4D7;    --ink-muted: #BEB7A9;   --ink-light: #8D867A;
+      --line-pencil: #4E4A42; --line-ink: #A8A090;
+      --sage: #8EA694;        --sage-soft: #2A362D;
+      --terracotta: #D18E7D;  --terracotta-soft: #3E2B26;
+      --slate: #89A3B8;       --slate-soft: #26333D;
+      --ochre: #D6B97E;       --ochre-soft: #3C3423;
+      --plum: #B099AC;        --plum-soft: #372D36;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--paper-bg);
+      color: var(--ink-main);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.78;
+      background-image:
+        radial-gradient(var(--line-pencil) 0.85px, transparent 0.85px),
+        linear-gradient(to bottom, transparent 31px, rgba(160, 150, 130, 0.08) 32px);
+      background-size: 24px 24px, 100% 32px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-hand { font-family: "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", Georgia, serif; letter-spacing: 0.02em; }
+    .sketch-card {
+      background: var(--paper-card);
+      border: 1.8px solid var(--line-ink);
+      border-radius: 22px 6px 18px 8px / 7px 20px 6px 22px;
+      box-shadow: 3px 4px 0px rgba(53, 50, 45, 0.11);
+      position: relative;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    html.dark-sketch .sketch-card { box-shadow: 3px 4px 0px rgba(0, 0, 0, 0.35); }
+    .sketch-card-soft {
+      background: var(--paper-tint);
+      border: 1.4px dashed var(--line-pencil);
+      border-radius: 14px 5px 16px 6px / 6px 15px 5px 14px;
+    }
+    .washi-tape {
+      position: absolute; top: -11px; left: 50%;
+      transform: translateX(-50%) rotate(1.4deg);
+      width: 112px; height: 22px;
+      background: var(--sage-soft); border: 1px solid var(--sage);
+      opacity: 0.9; border-radius: 2px; pointer-events: none;
+    }
+    .ink-stamp {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 10px; border: 1.8px solid var(--sage);
+      color: var(--sage); background: var(--sage-soft);
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700; transform: rotate(-2deg);
+    }
+    .term {
+      background: var(--ochre-soft); color: var(--ink-main);
+      padding: 0.06em 0.36em; border-radius: 5px 2px 6px 2px;
+      border-bottom: 1.6px dotted var(--ochre); font-weight: 600;
+    }
+    .term-sage { background: var(--sage-soft); border-bottom-color: var(--sage); }
+    .term-slate { background: var(--slate-soft); border-bottom-color: var(--slate); }
+    .term-terra { background: var(--terracotta-soft); border-bottom-color: var(--terracotta); }
+    .term-plum { background: var(--plum-soft); border-bottom-color: var(--plum); }
+    .cite { font-size: 0.82em; color: var(--ink-muted); font-style: italic; }
+
+    .sketch-btn, .drag-card, .drop-zone, .match-card { touch-action: manipulation; }
+    .sketch-btn {
+      background: var(--paper-card); color: var(--ink-main);
+      border: 1.6px solid var(--line-ink);
+      border-radius: 12px 4px 10px 5px / 5px 11px 4px 12px;
+      box-shadow: 2px 2.5px 0px rgba(53, 50, 45, 0.14);
+      padding: 0.5rem 0.95rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .sketch-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3.5px 0px rgba(53, 50, 45, 0.18); }
+    .sketch-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px rgba(53, 50, 45, 0.12); }
+    .sketch-btn-primary { background: var(--sage); color: #FCFBF7; border-color: var(--line-ink); }
+    html.dark-sketch .sketch-btn-primary { color: #1F1E1B; }
+
+    #chapter-nav { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #chapter-nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      white-space: nowrap; flex-shrink: 0; padding: 0.42rem 0.85rem;
+      border-radius: 14px 4px 12px 5px; border: 1.5px solid var(--line-pencil);
+      background: var(--paper-card); color: var(--ink-muted);
+      font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-pill.active { border-color: var(--line-ink); background: var(--ink-main); color: var(--paper-card); box-shadow: 2px 2px 0px rgba(53, 50, 45, 0.18); }
+    .nav-pill.done:not(.active) { border-color: var(--sage); background: var(--sage-soft); color: var(--ink-main); }
+
+    .drag-card {
+      background: var(--paper-card); border: 1.6px solid var(--line-ink);
+      border-radius: 10px 4px 12px 4px; padding: 0.65rem 0.8rem;
+      cursor: grab; user-select: none; transition: all 0.14s ease;
+    }
+    .drag-card.selected {
+      border: 2.2px solid var(--terracotta); background: var(--terracotta-soft);
+      transform: translateY(-2px); box-shadow: 0 4px 10px rgba(182, 116, 99, 0.22);
+    }
+    .drop-zone {
+      border: 1.8px dashed var(--line-pencil); border-radius: 14px 5px 14px 6px;
+      background: var(--paper-tint); min-height: 140px; padding: 0.75rem; transition: all 0.18s ease;
+    }
+    .drop-zone.ready-target { border: 2px dashed var(--terracotta); background: var(--terracotta-soft); cursor: pointer; }
+    .drop-zone.drag-over { border-style: solid; border-color: var(--sage); background: var(--sage-soft); }
+
+    .match-card {
+      border: 1.6px solid var(--line-ink); border-radius: 11px 4px 12px 5px;
+      background: var(--paper-card); padding: 0.7rem 0.85rem; cursor: pointer; transition: all 0.15s ease;
+    }
+    .match-card.picking { border-color: var(--terracotta); background: var(--terracotta-soft); transform: scale(1.01); }
+    .match-card.matched { border-width: 2px; }
+
+    input[type="range"].sketch-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+      border-radius: 999px; background: var(--line-pencil); outline: none;
+    }
+    input[type="range"].sketch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
+      border-radius: 50%; background: var(--sage); border: 2px solid var(--line-ink); cursor: pointer;
+    }
+    @media (pointer: coarse) {
+      input[type="range"].sketch-slider::-webkit-slider-thumb { width: 28px; height: 28px; }
+    }
+
+    .bridge-banner {
+      border-left: 4px solid var(--sage); background: var(--sage-soft);
+      padding: 0.75rem 1rem; border-radius: 0 10px 10px 0; font-size: 0.94rem;
+    }
+    .toast-shake { animation: shake 0.34s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    @media print {
+      header, #chapter-nav, .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .sketch-card { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <header class="sticky top-0 z-40 border-b border-[var(--line-pencil)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--sage-soft)] text-[var(--ink-main)] border border-[var(--sage)]">Grote, Parker &amp; Crowston (2026, AMR)</span>
+          <span id="overall-progress-badge" class="text-xs font-semibold text-[var(--ink-muted)]">進度 0 / 5 幕</span>
+        </div>
+        <h1 class="font-hand text-lg sm:text-xl font-bold truncate mt-0.5">馴服失控的黑箱：AI 開發者與使用者的控制－問責對齊</h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 relative">
+        <button id="theme-toggle" class="sketch-btn text-xs sm:text-sm py-1.5 px-2.5">🌙 夜讀紙</button>
+        <button id="save-menu-btn" class="sketch-btn text-xs sm:text-sm py-1.5 px-2.5" aria-expanded="false">💾 進度</button>
+
+        <div id="save-popover" class="hidden absolute right-0 top-12 w-72 sketch-card p-3.5 z-50 text-sm">
+          <div class="flex items-center justify-between border-b border-[var(--line-pencil)] pb-2 mb-2.5">
+            <span class="font-bold">進度保存與同步</span>
+            <span id="storage-status" class="text-xs font-semibold text-[var(--sage)]">✓ 已自動存檔</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btn-copy-link" class="sketch-btn text-left text-xs py-2">🔗 複製含進度的連結</button>
+            <button id="btn-export-json" class="sketch-btn text-left text-xs py-2">⬇️ 匯出進度檔 (.json)</button>
+            <label class="sketch-btn text-left text-xs py-2 cursor-pointer block">
+              ⬆️ 載入進度檔 (.json)
+              <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btn-reset-all" class="sketch-btn text-left text-xs py-2 text-[var(--terracotta)] border-[var(--terracotta)]">↺ 重置全部進度</button>
+          </div>
+          <p id="save-feedback" class="text-xs text-[var(--ink-muted)] mt-2 min-h-[1rem]"></p>
+        </div>
+      </div>
+    </div>
+
+    <nav id="chapter-nav" class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto">
+      <button class="nav-pill" data-act="0">第 1 幕｜黑箱與道德緩衝區</button>
+      <button class="nav-pill" data-act="1">第 2 幕｜自主適應權責光譜</button>
+      <button class="nav-pill" data-act="2">第 3 幕｜治理與談判翻轉</button>
+      <button class="nav-pill" data-act="3">第 4 幕｜換位思考與共享規範</button>
+      <button class="nav-pill" data-act="4">第 5 幕｜問責三層與實戰手冊</button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- ==================== ACT 1 ==================== -->
+    <section id="act-0" class="act-section space-y-6">
+      <div class="bridge-banner">
+        <strong>🎬 故事開場｜急診室 AI 誤判風暴：</strong>
+        大型醫療集團 AI 治理長 <strong>林知夏（Claire）</strong> 凌晨兩點被電話吵醒——院內剛導入的持續學習急診分診 AI 發生嚴重漏診。隔天早晨的事故檢討會徹底炸鍋：院方主管怪值班醫師「沒把關」、醫師痛批「黑箱完全看不懂怎麼覆核」、AI 供應商則撇清「系統在你們醫院自己學歪的」。誰該負責？
+      </div>
+
+      <article class="sketch-card p-5 sm:p-7 space-y-4">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-[var(--slate)]">Act 1 · 先學｜P1 控制－問責對齊與 AI 獨特性 (pp. 278–282)</span>
+          <span id="badge-act-0" class="ink-stamp hidden">✓ 第 1 幕通關</span>
+        </div>
+        <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">控制賦能、問責激勵：為什麼 AI 特別容易製造「背鍋俠」？</h2>
+
+        <p>
+          Grote、Parker 與 Crowston (2026) 一針見血指出：緩解 AI 風險的關鍵不是尋找完美演算法，而是實現<span class="term term-sage">控制－問責對齊（Control–Accountability Alignment）</span>。<strong>控制（Control）</strong>包含對情境的影響力、過程透明度與未來可預測性，負責<em>賦能（enables）</em>行動者；<strong>問責（Accountability）</strong>則是行動者向評議場域（雇主、監管、法院、社會）解釋並承擔後果的義務，負責<em>激勵（motivates）</em>行動者 <span class="cite">(Bovens, 2007; pp. 280–282, P1)</span>。
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div class="sketch-card-soft p-4 border-[var(--terracotta)]">
+            <h3 class="font-bold text-base text-[var(--terracotta)]">⚠️ 錯置一：有問責、無／低控制</h3>
+            <p class="text-sm text-[var(--ink-muted)] mt-1">
+              如同<strong>法航 447 空難</strong>與 <strong>Boeing 737 Max</strong> 悲劇展現的<span class="term term-terra">自動化反諷（Ironies of Automation）</span>：系統設計用來超越人類，失效瞬間卻把爛攤子丟給前線人員扛責，使其淪為<span class="term term-terra">道德緩衝區（Moral Crumple Zone）</span>，引發高壓倦怠且根本無法減災 <span class="cite">(Bainbridge, 1983; Elish, 2019; pp. 279, 282, 288)</span>。
+            </p>
+          </div>
+          <div class="sketch-card-soft p-4 border-[var(--ochre)]">
+            <h3 class="font-bold text-base text-[var(--ochre)]">⚠️ 錯置二：有控制、無問責</h3>
+            <p class="text-sm text-[var(--ink-muted)] mt-1">
+              掌握模型與資源的開發商或高層，把風險轉嫁給無控制權的使用者（風險轉移），只受私利驅動——如同 <strong>Google 影像辨識誤將黑人標成大猩猩</strong>後，僅以「直接封鎖該標籤」權宜了事，外界無從追責 <span class="cite">(Vincent, 2018; pp. 279, 282)</span>。
+            </p>
+          </div>
+        </div>
+
+        <p>
+          為什麼傳統資訊科技的管理方式套在 AI 上會失效？因為 AI 有兩大獨特性 <span class="cite">(pp. 279–280, 286)</span>：
+        </p>
+        <ul class="space-y-1.5 text-sm sm:text-base pl-1">
+          <li><strong>① 自主適應性（<span class="term term-slate">Autonomous Adaptivity</span>）與黑箱：</strong> AI 是「第一個會在使用過程中自我重塑的技術」，連開發者都可能喪失完全控制權，但法律與社會仍須由人類扛責。</li>
+          <li><strong>② 開發與使用高度糾纏（<span class="term">Many Hands Problem 多手問題</span>）：</strong> 從資料商、雲端模型、知識中介者到終端使用者環環相扣，權責界線極度模糊 <span class="cite">(Cobbe et al., 2023; p. 286)</span>。</li>
+        </ul>
+      </article>
+
+      <!-- Exercise 1: Spot-the-Flaw -->
+      <div class="sketch-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">馬上動手｜互動演練 1：揪出事故檢討會上的 3 個權責錯置謬誤</span>
+            <h3 class="font-hand text-xl font-bold">點選會議紀錄中「違背控制－問責對齊理論」的 3 句話</h3>
+          </div>
+          <span id="flaw-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--paper-tint)] border border-[var(--line-pencil)]">已揪出 0 / 3</span>
+        </div>
+        <div id="flaw-list" class="space-y-2.5"></div>
+        <div id="flaw-feedback" class="hidden sketch-card-soft p-3.5 text-sm"></div>
+      </div>
+
+      <div class="flex justify-end">
+        <button class="sketch-btn sketch-btn-primary" onclick="goAct(1)">前往第 2 幕：滑動自主適應權責光譜 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 2 ==================== -->
+    <section id="act-1" class="act-section hidden space-y-6">
+      <div class="bridge-banner">
+        <strong>🔗 承接上幕：</strong>
+        知夏擋下了「讓值班醫師全權背鍋」的草率處分，但院長緊接著問：「好，那依 AI 自主學習程度不同，醫師、開發者、還有我們高階主管，到底各自該扛哪一塊控制與問責？」
+      </div>
+
+      <article class="sketch-card p-5 sm:p-7 space-y-4">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-[var(--slate)]">Act 2 · 先學｜P2 自主適應性與 Table 1 權責矩陣 (pp. 282–285)</span>
+          <span id="badge-act-1" class="ink-stamp hidden">✓ 第 2 幕通關</span>
+        </div>
+        <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">當 AI 越會自己學習，權責如何從使用者 → 開發者 → 高階主管位移？</h2>
+
+        <p>
+          Grote 等人提出 <strong>Proposition 2 (p. 285)</strong>：必須主動且聯合考量 AI 的<strong>自主適應程度</strong>與開發者、使用者的控制／問責挑戰。核心洞見是——<em>「面對可能失控的技術系統，解方是將其嵌入更精密的組織控制與問責系統中」</em>（例如操作包絡線 operating envelopes、紅隊演練 red teaming、沙盒 sandboxes、以及高可靠度組織的持續回饋迴路 <span class="cite">Weick &amp; Sutcliffe, 2001; p. 285</span>）。
+        </p>
+
+        <p class="text-sm text-[var(--ink-muted)]">
+          特別值得警惕的是：過去研究幾乎只關心使用者，卻忽略<strong>開發者也可能失去控制權</strong>——例如 <strong>OpenAI 安全研究員在 GPT-4o 發布數日後離職</strong> <span class="cite">(Milmo, 2024; p. 284)</span>，正是因為高階主管為搶商機把開發者推向極限、剝奪安全測試保障，此時系統運作問責必須上移至<strong>開發者的高階主管</strong>！
+        </p>
+      </article>
+
+      <!-- Exercise 2: Autonomous Adaptivity Spectrum Simulator + 3-Question Check -->
+      <div class="sketch-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">馬上動手｜互動演練 2：Table 1 自主適應權責模擬器 × 3 題診斷</span>
+            <h3 class="font-hand text-xl font-bold">滑動光譜觀察低／中／高自主適應下的 5 構面變化，再回答下方 3 題</h3>
+          </div>
+          <span id="sim-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--paper-tint)] border border-[var(--line-pencil)]">診斷 0 / 3</span>
+        </div>
+
+        <div class="sketch-card-soft p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+            <span class="text-[var(--sage)]">1. 低自主適應（規則系統）</span>
+            <span class="text-[var(--ochre)]">2. 中自主適應（凍結模型）</span>
+            <span class="text-[var(--terracotta)]">3. 高自主適應（持續學習）</span>
+          </div>
+          <input id="adaptivity-slider" type="range" min="0" max="2" step="1" value="0" class="sketch-slider" aria-label="AI 自主適應程度" />
+          <div id="sim-panel" class="grid sm:grid-cols-3 gap-3 pt-2"></div>
+        </div>
+
+        <div id="sim-quiz" class="space-y-3"></div>
+      </div>
+
+      <div class="flex justify-between">
+        <button class="sketch-btn" onclick="goAct(0)">← 回第 1 幕</button>
+        <button class="sketch-btn sketch-btn-primary" onclick="goAct(2)">前往第 3 幕：從搶餅到做大餅的治理翻轉 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 3 ==================== -->
+    <section id="act-2" class="act-section hidden space-y-6">
+      <div class="bridge-banner">
+        <strong>🔗 承接上幕：</strong>
+        權責矩陣畫得一清二楚，但真正在跨單位談判桌上卻寸步難行：算力大廠與醫院高層握有絕對話語權，只想「最大化自身控制、最小化自身問責」，基層醫師與開發團隊完全無從置喙。該如何打破權力僵局？
+      </div>
+
+      <article class="sketch-card p-5 sm:p-7 space-y-4">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-[var(--slate)]">Act 3 · 先學｜P3 去中心化治理 × P4 整合性談判 (pp. 286–288)</span>
+          <span id="badge-act-2" class="ink-stamp hidden">✓ 第 3 幕通關</span>
+        </div>
+        <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">兩大結構翻轉：去中心化利害關係人治理 × 整合性談判</h2>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div class="sketch-card-soft p-4 border-l-4 border-l-[var(--sage)]">
+            <h3 class="font-bold text-base">🏛️ P3 去中心化利害關係人治理</h3>
+            <p class="text-sm text-[var(--ink-muted)] mt-1">
+              <strong>中心化治理</strong>把控制與問責全集中在核心企業高層（如 Uber、Facebook 的雙邊支配關係）；<span class="term term-sage">去中心化治理（Decentralized Governance）</span>則像網際網路協議，透過共同規則與<strong>審議（deliberation）</strong>賦權弱勢使用者、約束資料與算力巨頭，或引入第三方監管平衡權力 <span class="cite">(Chen et al., 2021; Bacq &amp; Aguilera, 2022; pp. 286–287)</span>。
+            </p>
+          </div>
+          <div class="sketch-card-soft p-4 border-l-4 border-l-[var(--slate)]">
+            <h3 class="font-bold text-base">🤝 P4 整合性談判策略</h3>
+            <p class="text-sm text-[var(--ink-muted)] mt-1">
+              <strong>分配性談判</strong>抱持固定大餅心態「搶控制、推問責」；<span class="term term-slate">整合性談判（Integrative Negotiation）</span>則以審慎心態看見互賴——<strong>讓渡部分控制權與透明化，反而有助於自己更妥善履行問責</strong>。更棒的是它具<strong>雙向決定性</strong>：可反過來依期望的問責對齊，主動調降 AI 能力上限（如 <strong>Amazon Alexa 競賽團隊</strong>為確保對話合乎社會規範，刻意捨棄 LLM 改用高度可控的規則系統）<span class="cite">(Jain, 2023; pp. 284, 287–288)</span>。
+            </p>
+          </div>
+        </div>
+
+        <p class="text-sm text-[var(--ink-muted)]">
+          💡 <strong>跨界實例：</strong> 在 AI 招募工具開發中，HR 團隊扮演<strong>邊界跨越者（Boundary Spanner）</strong>，一方面向業務方說明數據好處、一方面向資料科學家解釋法倫限制，展現貫穿生命週期的整合性談判 <span class="cite">(Van den Broek et al., 2022; p. 287)</span>。
+        </p>
+      </article>
+
+      <!-- Exercise 3: Drag + Tap Classification Buckets -->
+      <div class="sketch-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">馬上動手｜互動演練 3：6 個實務案例雙棲分類（拖曳 or 點選）</span>
+            <h3 class="font-hand text-xl font-bold">辨別哪些案例屬於「中心化／分配性陷阱」，哪些屬於「去中心化／整合性解方」</h3>
+          </div>
+          <span id="bucket-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--paper-tint)] border border-[var(--line-pencil)]">已歸檔 0 / 6</span>
+        </div>
+        <p class="text-sm text-[var(--ink-muted)]">💻 電腦拖曳卡片進下方箱子；📱 手機直接「點選卡片 → 點選下方目標箱」。</p>
+        <div id="bucket-selection-banner" class="hidden px-3.5 py-2 rounded-lg bg-[var(--terracotta-soft)] border border-[var(--terracotta)] text-sm font-semibold"></div>
+        <div id="bucket-pool" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div id="bucket-clue" class="hidden sketch-card-soft p-3 text-sm"></div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5 pt-1">
+          <div class="drop-zone" data-bucket="trap">
+            <div class="font-bold text-sm text-[var(--terracotta)] mb-1">❌ 中心化控制 ／ 分配性談判陷阱</div>
+            <div class="text-xs text-[var(--ink-muted)] mb-2">壟斷黑箱、壓制異議、搶控制推問責</div>
+            <div class="bucket-items space-y-1.5"></div>
+          </div>
+          <div class="drop-zone" data-bucket="solution">
+            <div class="font-bold text-sm text-[var(--sage)] mb-1">✓ 去中心化治理 ／ 整合性談判解方</div>
+            <div class="text-xs text-[var(--ink-muted)] mb-2">跨界審議、讓渡部分控制、主動調降不可控複雜度</div>
+            <div class="bucket-items space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button class="sketch-btn" onclick="goAct(1)">← 回第 2 幕</button>
+        <button class="sketch-btn sketch-btn-primary" onclick="goAct(3)">前往第 4 幕：化解「理性 vs. 建構」認識論衝突 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 4 ==================== -->
+    <section id="act-3" class="act-section hidden space-y-6">
+      <div class="bridge-banner">
+        <strong>🔗 承接上幕：</strong>
+        好不容易把醫師、資料科學家和廠商拉進同一個審議委員會，沒想到開會不到 10 分鐘又吵起來：資料科學家堅持「模型訓練標籤（Ground Truth）AUC 高達 0.94 就是客觀真理」，醫師卻反嗆「臨床情境千變萬化，你們的標籤根本沒反映病患真實脈絡」！
+      </div>
+
+      <article class="sketch-card p-5 sm:p-7 space-y-4">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-[var(--slate)]">Act 4 · 先學｜P5 換位思考與資訊共享 × P6 問責共享規範 (pp. 288–291)</span>
+          <span id="badge-act-3" class="ink-stamp hidden">✓ 第 4 幕通關</span>
+        </div>
+        <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">整合性談判的兩大燃料：換位思考 × 問責作為共享規範</h2>
+
+        <p>
+          為什麼工程師跟醫師總是雞同鴨講？Grote 等人 (p. 289) 點出背後對立的兩種認識論——工程師偏向<span class="term term-slate">理性主義（Rationalist）</span>（追求客觀量化、決定論與工具效率），而醫療與組織實務則具<span class="term">建構主義（Constructivist）</span>特性（重視主觀意義建構與浮現性情境，如同餐廳稽查員寧用直覺不用 AI、醫師質疑 AI 的 Ground Truth <span class="cite">Kim et al., 2024; Lebovitz et al., 2021, 2022</span>）。
+        </p>
+
+        <ul class="space-y-2 text-sm sm:text-base pl-1">
+          <li><strong>🔭 P5 換位思考輔助的廣泛資訊共享 (pp. 288–289)：</strong> 必須橫跨三種時間維度共享風險資訊——<strong>前瞻性</strong>（NIST 質化/量化風險建模）、<strong>即時性</strong>（受控沙盒實測體驗）、<strong>回顧性</strong>（事件通報與根因分析）<span class="cite">(Hardy et al., 2020)</span>，並搭配<strong>換位思考（Perspective Taking）</strong>與<strong>留心關聯（Heedful Interrelating）</strong>，才能真正促成整合性談判。</li>
+          <li><strong>🧭 P6 問責作為共享規範 (pp. 289–291)：</strong> 當「緩解 AI 風險的問責」成為跨組織的<span class="term term-plum">共享規範（Shared Norm）</span>，即使各方權力落差巨大，也能透過框架對齊讓弱勢者擁有發聲權（呼應 Suchman 的 <em>located accountabilities</em>）。最佳典範是 <strong>COVID-19 接觸者追蹤 AI 專案</strong>：經廣泛諮商後，團隊果斷放棄準確度略高但極度複雜的黑箱，改採「所有利害關係人都能理解的模型」<span class="cite">(Lu et al., 2022; pp. 290–291)</span>。</li>
+        </ul>
+      </article>
+
+      <!-- Exercise 4: SVG Line Matching -->
+      <div class="sketch-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">馬上動手｜互動演練 4：Figure 1 四大上游命題（P3–P6）× 醫院破局實作配對</span>
+            <h3 class="font-hand text-xl font-bold">點選左側理論命題，再點選右側對應的實務破局做法</h3>
+          </div>
+          <span id="match-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--paper-tint)] border border-[var(--line-pencil)]">已配對 0 / 4</span>
+        </div>
+        <div id="match-mobile-banner" class="hidden md:hidden px-3.5 py-2 rounded-lg bg-[var(--terracotta-soft)] border border-[var(--terracotta)] text-sm font-semibold"></div>
+        <div id="match-clue" class="hidden sketch-card-soft p-3 text-sm"></div>
+        <div class="relative grid grid-cols-1 md:grid-cols-[1fr_96px_1fr] gap-3 md:gap-0 items-stretch">
+          <div id="match-left" class="space-y-2.5 z-10"></div>
+          <div class="hidden md:block relative">
+            <svg id="match-svg" class="w-full h-full absolute inset-0 pointer-events-none"></svg>
+          </div>
+          <div id="match-right" class="space-y-2.5 z-10"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button class="sketch-btn" onclick="goAct(2)">← 回第 3 幕</button>
+        <button class="sketch-btn sketch-btn-primary" onclick="goAct(4)">前往第 5 幕：問責三層次與最終拍板 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 5 ==================== -->
+    <section id="act-4" class="act-section hidden space-y-6">
+      <div class="bridge-banner">
+        <strong>🔗 承接上幕：</strong>
+        委員會終於建立互信，但在簽署最終 AI 治理憲章前，法務長與資訊長同時丟出兩道高難度難題——這正是 Grote 等人 (2026: 290–293) 在論文尾聲點出的兩大迷思與問責三層次！
+      </div>
+
+      <article class="sketch-card p-5 sm:p-7 space-y-4">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wider uppercase text-[var(--slate)]">Act 5 · 終局收斂｜三大迷思破除 × 問責三類型 (pp. 290–293)</span>
+          <span id="badge-act-4" class="ink-stamp hidden">✓ 全劇通關</span>
+        </div>
+        <h2 class="font-hand text-2xl sm:text-3xl font-bold leading-snug">真正共享責任，而非稀釋責任：問責三類型與微／中／宏觀藍圖</h2>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="sketch-card-soft p-3.5">
+            <div class="font-bold text-[var(--slate)]">① 可見性（Visibility）</div>
+            <div class="text-xs text-[var(--ink-muted)] mt-1">向他人提供行為可理解說明的要求（未來高度代理 AI 或許能部分分擔，但須提防「透明度悖論」）。</div>
+          </div>
+          <div class="sketch-card-soft p-3.5">
+            <div class="font-bold text-[var(--ochre)]">② 職責（Responsibility）</div>
+            <div class="text-xs text-[var(--ink-muted)] mt-1">依據正式工作角色與人機功能分配而來的任務義務（需搭配工作設計，避免開發者與使用者陷入無力感）。</div>
+          </div>
+          <div class="sketch-card-soft p-3.5 border-[var(--terracotta)]">
+            <div class="font-bold text-[var(--terracotta)]">③ 法律責任（Liability）</div>
+            <div class="text-xs text-[var(--ink-muted)] mt-1">對法律與契約負責的義務——即使未來 AI 高度自主，<strong>法律責任仍將歸屬人類</strong>（常歸屬於主管或整體企業）<span class="cite">(pp. 292–293)</span>。</div>
+          </div>
+        </div>
+
+        <p class="text-sm text-[var(--ink-muted)]">
+          同時別忘記避開兩大陷阱：① <strong>準確度－可解釋性權衡迷思</strong>（Rudin, 2019 證明高風險場域中簡單可解釋模型往往同樣準確，複雜黑箱多半受商業利益驅動, p. 290）；② <strong>透明度悖論</strong>（傾倒海量資料反而讓人看不見關鍵風險, Leonardi &amp; Treem, 2020, p. 293）；③ 以<strong>彈性規則（flexible rules）</strong>與<strong>試探性治理（tentative governance）</strong>結合監管推動「問責文化」自律 <span class="cite">(pp. 290, 293)</span>。
+        </p>
+      </article>
+
+      <!-- Exercise 5: Governance RPG -->
+      <div class="sketch-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--terracotta)]">馬上動手｜互動演練 5：AI 治理長最終拍板（RPG）</span>
+            <h3 class="font-hand text-xl font-bold">為林知夏做出最後 2 項治理憲章決策</h3>
+          </div>
+          <span id="rpg-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--paper-tint)] border border-[var(--line-pencil)]">已拍板 0 / 2</span>
+        </div>
+        <div id="rpg-container" class="space-y-4"></div>
+      </div>
+
+      <!-- Full Table 1 Reference -->
+      <div class="sketch-card p-5 sm:p-6 space-y-3 overflow-x-auto">
+        <h3 class="font-hand text-xl font-bold">📊 Grote et al. (2026) Table 1 完整對照總表（p. 283）</h3>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[660px]">
+          <thead>
+            <tr class="border-b-2 border-[var(--line-ink)] bg-[var(--paper-tint)]">
+              <th class="p-2.5">構面 \ 自主適應程度</th>
+              <th class="p-2.5">Low 低（規則／少參數）</th>
+              <th class="p-2.5">Medium 中（多參數凍結）</th>
+              <th class="p-2.5">High 高（持續學習深度網路）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--line-pencil)]">
+            <tr>
+              <td class="p-2.5 font-bold">對 AI 結果的控制</td>
+              <td class="p-2.5">AI 使用者掌控（具可解釋性＋最終決策權）</td>
+              <td class="p-2.5">使用者部分控制；開發者藉維持邊界條件握部分控制</td>
+              <td class="p-2.5">使用者<strong>無控制</strong>；開發者藉操作包絡線密集監控握部分控制</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-bold">對 AI 結果的問責</td>
+              <td class="p-2.5">AI 使用者負問責</td>
+              <td class="p-2.5">AI 開發者負問責</td>
+              <td class="p-2.5">AI 開發者負問責（前提：建立部分控制條件）</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-bold">對系統運作的控制</td>
+              <td class="p-2.5">AI 開發者掌控</td>
+              <td class="p-2.5">AI 開發者掌控</td>
+              <td class="p-2.5">AI 開發者藉操作包絡線密集監控握部分控制</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-bold">對系統運作的問責</td>
+              <td class="p-2.5">AI 開發者負問責</td>
+              <td class="p-2.5">AI 開發者負問責</td>
+              <td class="p-2.5">AI 開發者負問責；<strong>否則由開發者高階主管負問責</strong></td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-bold">支持性組織機制問責</td>
+              <td class="p-2.5">雙方高階主管：強化使用者與開發者能動性</td>
+              <td class="p-2.5">使用者主管防濫用；開發者主管強化開發者能動性</td>
+              <td class="p-2.5">雙方高階主管：建置組織級監控回饋系統（紅隊／沙盒／HRO）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Markdown Cheat Sheet Generator -->
+      <div class="sketch-card p-5 sm:p-6 space-y-4">
+        <h3 class="font-hand text-xl font-bold">📝 可客製化 Markdown 速查表生成器</h3>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="md-opt accent-[var(--sage)]" value="core" checked /><span>核心構念與兩大錯置</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="md-opt accent-[var(--sage)]" value="table1" checked /><span>Table 1 自主適應權責矩陣</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="md-opt accent-[var(--sage)]" value="props" checked /><span>六大命題（P1–P6）與案例</span></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="md-opt accent-[var(--sage)]" value="implications" checked /><span>微／中／宏觀實務意涵</span></label>
+        </div>
+        <textarea id="md-preview" rows="9" readonly class="w-full p-3.5 text-xs sm:text-sm font-mono rounded-lg border border-[var(--line-pencil)] bg-[var(--paper-tint)] text-[var(--ink-main)]"></textarea>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="btn-copy-md" class="sketch-btn sketch-btn-primary text-sm">📋 複製 Markdown</button>
+          <button id="btn-dl-md" class="sketch-btn text-sm">⬇️ 下載 .md 檔</button>
+          <button onclick="window.print()" class="sketch-btn text-sm">🖨️ 列印 / 存成 PDF</button>
+          <span id="md-status" class="text-xs text-[var(--sage)] self-center font-semibold"></span>
+        </div>
+      </div>
+
+      <div class="flex justify-start">
+        <button class="sketch-btn" onclick="goAct(3)">← 回第 4 幕</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "deck_progress::" + location.pathname;
+
+    function createDefaultState() {
+      return {
+        currentAct: 0,
+        theme: "light",
+        flawsFound: new Set(),
+        simLevel: 0,
+        simSolved: new Set(),
+        bucketPlaced: {},
+        matchedPairs: {},
+        rpgAnswers: {}
+      };
+    }
+
+    function serializeState(st) {
+      return {
+        currentAct: st.currentAct,
+        theme: st.theme,
+        flawsFound: Array.from(st.flawsFound),
+        simLevel: st.simLevel,
+        simSolved: Array.from(st.simSolved),
+        bucketPlaced: st.bucketPlaced,
+        matchedPairs: st.matchedPairs,
+        rpgAnswers: st.rpgAnswers
+      };
+    }
+
+    function deserializeState(raw) {
+      const d = createDefaultState();
+      if (!raw || typeof raw !== "object") return d;
+      return {
+        currentAct: typeof raw.currentAct === "number" ? Math.min(4, Math.max(0, raw.currentAct)) : 0,
+        theme: raw.theme === "dark" ? "dark" : "light",
+        flawsFound: new Set(Array.isArray(raw.flawsFound) ? raw.flawsFound : []),
+        simLevel: typeof raw.simLevel === "number" ? Math.min(2, Math.max(0, raw.simLevel)) : 0,
+        simSolved: new Set(Array.isArray(raw.simSolved) ? raw.simSolved : []),
+        bucketPlaced: raw.bucketPlaced && typeof raw.bucketPlaced === "object" ? raw.bucketPlaced : {},
+        matchedPairs: raw.matchedPairs && typeof raw.matchedPairs === "object" ? raw.matchedPairs : {},
+        rpgAnswers: raw.rpgAnswers && typeof raw.rpgAnswers === "object" ? raw.rpgAnswers : {}
+      };
+    }
+
+    function encodeHash(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(serializeState(obj)));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function decodeHash(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function loadState() {
+      try {
+        const m = location.hash.match(/#s=([^&]+)/);
+        if (m && m[1]) return deserializeState(decodeHash(decodeURIComponent(m[1])));
+      } catch {}
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return deserializeState(JSON.parse(saved));
+      } catch {}
+      return createDefaultState();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      const el = document.getElementById("storage-status");
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(state)));
+        if (el) { el.textContent = "✓ 已自動存檔"; el.style.color = "var(--sage)"; }
+      } catch {
+        if (el) { el.textContent = "⚠ 本機存檔受限"; el.style.color = "var(--terracotta)"; }
+      }
+      updateProgressUI();
+    }
+
+    // Data
+    const FLAWS_DATA = [
+      { id: "f1", isFlaw: true, text: "「既然醫師按下了系統建議的確認鍵，就算 AI 持續黑箱學習、醫師完全看不懂推論邏輯，也該由醫師負起全部臨床問責！」", feedback: "🎯 揪出謬誤！這是標準的『有問責、無控制』錯置——把前線醫師變成道德緩衝區（Moral Crumple Zone; Elish, 2019; p. 282），只會引發高壓倦怠且無助緩解風險。" },
+      { id: "f2", isFlaw: false, text: "「AI 是第一個在使用過程中會被持續重塑的技術，因此連開發者的控制力也會隨自主適應性上升而減弱。」", feedback: "💡 這句完全正確！這正是 Grote 等人 (2026: 279–280) 強調的 AI 獨特性。" },
+      { id: "f3", isFlaw: true, text: "「只要把 AI 誤判的標籤類別像 Google 當年封鎖大猩猩標籤一樣直接屏蔽掉，就能徹底解決黑箱風險。」", feedback: "🎯 揪出謬誤！這是權宜之計且掩蓋了『有控制、無問責』的結構問題（Vincent, 2018; p. 279），外界根本無從判斷是技術無力還是投入不足。" },
+      { id: "f4", isFlaw: true, text: "「只要不斷加大對使用者與開發者的罰則（提高問責），就算不給他們透明度與系統控制權，也能自然消除認知偏誤與事故。」", feedback: "🎯 揪出謬誤！Lerner & Tetlock (1999) 與 Hall et al. (2006) 指出：唯有當行動者理解偏誤並具備控制自主性時，問責才能正向減災（p. 282）。" },
+      { id: "f5", isFlaw: false, text: "「AI 供應鏈涵蓋資料商、雲端模型、知識中介與使用者，高度糾纏的『多手問題』讓控制與問責必須被聯合設計。」", feedback: "💡 這句正確！Cobbe et al. (2023) 與 Slota et al. (2023) 正是本理論擴展為社會技術觀點的基礎（p. 286）。" }
+    ];
+
+    const SIM_LEVELS = [
+      {
+        label: "Low 低自主適應", example: "規則程式系統、少數參數訓練系統", color: "var(--sage)",
+        outcomeCtrl: "AI 使用者掌控（前提：具可解釋性且保留最終決策權）",
+        outcomeAcc: "AI 使用者負問責（前提：其控制條件已建立）",
+        sysCtrl: "AI 開發者掌控（對 ML 技術選型具決策權）",
+        sysAcc: "AI 開發者負問責",
+        orgAcc: "雙方高階主管：強化 AI 使用者與開發者的能動性（例：警察偵查員主動導入數位足跡分析, p. 283）。"
+      },
+      {
+        label: "Medium 中自主適應", example: "多參數訓練系統，但模型已凍結（Frozen）", color: "var(--ochre)",
+        outcomeCtrl: "使用者至多「部分控制」；開發者藉定義與維持邊界條件握「部分控制」",
+        outcomeAcc: "AI 開發者負問責（前提：其控制條件已建立）",
+        sysCtrl: "AI 開發者掌控",
+        sysAcc: "AI 開發者負問責",
+        orgAcc: "使用者主管：透過績效管理防止使用者濫用剩餘控制權；開發者主管：強化開發者能動性。"
+      },
+      {
+        label: "High 高自主適應", example: "持續從新資料學習的深度神經網路", color: "var(--terracotta)",
+        outcomeCtrl: "AI 使用者「無控制權」；開發者藉操作包絡線（Operating Envelope）密集測試監控握「部分控制」",
+        outcomeAcc: "AI 開發者負問責（前提：部分控制條件已建立）",
+        sysCtrl: "AI 開發者僅具「部分控制」（依操作包絡線監控）",
+        sysAcc: "AI 開發者負問責；若無法建立控制條件，則上移由「開發者的高階主管」負問責！",
+        orgAcc: "雙方高階主管：建立組織級監控與回饋系統（紅隊演練、沙盒、HRO 持續學習, pp. 283–285）。"
+      }
+    ];
+
+    const SIM_QUIZ = [
+      {
+        q: "Q1. 在「中自主適應（凍結模型）」下，對 AI 結果的問責應歸屬於誰？使用者高階主管的關鍵任務又是什麼？",
+        options: [
+          "結果問責仍全歸使用者；主管只需放手不管",
+          "結果問責轉向 AI 開發者；使用者主管則須防止使用者濫用剩餘控制權（如透過績效管理）",
+          "結果問責由外部監管單位承擔"
+        ],
+        answer: 1,
+        explain: "完全正確！Table 1 (p. 283) 明確界定中自主適應下，結果問責已轉由開發者承擔，而使用者主管負責防止濫用剩餘控制權。"
+      },
+      {
+        q: "Q2. 承 OpenAI GPT-4o 安全研究員離職案例（p. 284），若高階主管為搶快而剝奪開發者的安全測試與控制條件，系統運作問責應歸誰？",
+        options: [
+          "上移由「開發者的高階主管」負問責",
+          "仍由離職的基層安全研究員負全責",
+          "自動豁免所有人的問責"
+        ],
+        answer: 0,
+        explain: "精準！Table 1 (p. 283) 與 p. 284 強調：當開發者無法建立控制條件時，系統運作問責必須上移至開發者的高階主管。"
+      },
+      {
+        q: "Q3. 面對可能失控的高自主適應 AI，P2 (p. 285) 提出的根本組織解方是什麼？",
+        options: [
+          "要求使用者手寫記錄每一次 AI 輸出",
+          "將可能失控的技術系統嵌入更精密的「組織控制與問責系統」（操作包絡線、紅隊演練、沙盒、HRO 回饋迴路）",
+          "把問責全數外包給保險公司"
+        ],
+        answer: 1,
+        explain: "正確！這正是 Grote 等人把人機互動升級為「擴大版社會技術觀點」的關鍵。"
+      }
+    ];
+
+    const BUCKET_CARDS = [
+      { id: "c1", title: "Uber 隱匿派單與評核演算法", desc: "否認雇主身分、拒絕向司機揭露演算法規則，採雙邊支配。", target: "trap", clue: "典型權力不對稱下的中心化控制與分配性心態 (Möhlmann et al., 2021; p. 289)。" },
+      { id: "c2", title: "Tesla 施壓 NHTSA 移除人因專家", desc: "面對 Autopilot 調查時以企業權力壓制監管審查。", target: "trap", clue: "掌握控制權卻抗拒外部評議與問責的中心化陷阱 (Ross, 2023; p. 289)。" },
+      { id: "c3", title: "Amazon Alexa 團隊棄用 LLM", desc: "為確保對話合乎社會規範，主動改採高度可控的規則型系統。", target: "solution", clue: "整合性談判的雙向決定性：以期望的問責對齊反向決定 AI 能力上限 (Jain, 2023; p. 284)。" },
+      { id: "c4", title: "HR 團隊擔任 AI 招募邊界跨越者", desc: "在業務主管與資料科學家之間協調法倫限制與統一績效標準。", target: "solution", clue: "貫穿生命週期的跨利害關係人整合性談判典範 (Van den Broek et al., 2022; p. 287)。" },
+      { id: "c5", title: "16 家科技巨頭承諾發布安全框架", desc: "於全球 AI 峰會建立跨組織共同安全檢核與合規承諾。", target: "solution", clue: "邁向去中心化利害關係人治理與共享規則的正面範例 (Hern, 2024; p. 287)。" },
+      { id: "c6", title: "開發商條款免責＋院方要求醫師簽切結", desc: "各方皆試圖最大化自身控制、把出事責任全推給鏈條下游。", target: "trap", clue: "典型固定大餅（fixed-pie）分配性談判，最終釀成控制－問責錯置 (p. 287)。" }
+    ];
+
+    const MATCH_LEFT = [
+      { id: "L1", title: "P3 去中心化利害關係人治理", sub: "共同規則系統與審議機制" },
+      { id: "L2", title: "P4 整合性談判策略", sub: "共同利益、審慎心態、雙向決定性" },
+      { id: "L3", title: "P5 換位思考 × 三時態資訊共享", sub: "前瞻／即時／回顧＋橋接理性與建構主義" },
+      { id: "L4", title: "P6 問責作為共享規範", sub: "框架對齊，克服巨大權力落差" }
+    ];
+    const MATCH_RIGHT = [
+      { id: "R3", matchLeft: "L3", title: "建置受控臨床沙盒與事件根因通報，讓資料科學家親歷急診脈絡、醫師理解 Ground Truth 邊界", color: "var(--ochre)", soft: "var(--ochre-soft)" },
+      { id: "R4", matchLeft: "L4", title: "比照 COVID-19 接觸者追蹤專案，凝聚風險共享規範：寧選各方都懂的模型，不盲從略高準確率的黑箱", color: "var(--plum)", soft: "var(--plum-soft)" },
+      { id: "R1", matchLeft: "L1", title: "由院方、醫師代表、開發商與監管者共組審議規則，取代單一高層的雙邊支配模式", color: "var(--sage)", soft: "var(--sage-soft)" },
+      { id: "R2", matchLeft: "L2", title: "供應商主動開放可解釋介面並依醫療法規調降自主權上限，以換取更低誤判率與法律求償風險", color: "var(--slate)", soft: "var(--slate-soft)" }
+    ];
+
+    const RPG_SCENARIOS = [
+      {
+        id: "r1",
+        title: "治理兩難一：資訊長提議「把每天 50GB 的模型推論日誌全部推播給醫師，滿足可見性」",
+        prompt: "為了回應監管單位對『可見性（Visibility）』的要求，資訊長打算每天把所有原始推論日誌與神經網路參數變動全寄給臨床醫師。你批准嗎？",
+        choices: [
+          { label: "A. 批准！資料給得越多越透明，醫院就越免責", ok: false, reply: "❌ 觸發『透明度悖論（Transparency Paradox; Leonardi & Treem, 2020; p. 293）』！海量無法消化的行為資訊反而掩蓋真正關鍵的風險訊號，讓評議者更難判斷適當性。" },
+          { label: "B. 駁回！改設計聚焦臨床情境的『AI 韌性介面』與精煉風險指標，並將法律責任明確留歸組織與開發端而非推給醫師", ok: true, reply: "✅ 滿分治理判斷！精準避開透明度悖論，並呼應 Glassman et al. (2024) 的 AI 韌性介面與問責三類型（可見性／職責／法律責任, pp. 279, 292–293）。" }
+        ]
+      },
+      {
+        id: "r2",
+        title: "治理兩難二：廠商推銷「準確率高 1.5% 的黑箱模型」vs. 團隊開發的「可解釋凍結模型」",
+        prompt: "廠商業務堅稱『準確率跟可解釋性本來就要取捨，想更準就得接受黑箱』。身為 AI 治理長，你如何回應並拍板？",
+        choices: [
+          { label: "A. 接受黑箱模型，畢竟醫療追求最高準確率，事後再靠硬法追責即可", ok: false, reply: "❌ 同時落入兩大陷阱：迷信『準確度－可解釋性權衡迷思』(Rudin, 2019; p. 290)，且高估硬法在高度糾纏 AI 流程中的執法效率（p. 290）。" },
+          { label: "B. 戳破權衡迷思：要求在臨床沙盒實測驗證，優先採用可解釋凍結模型確保權責對齊，並搭配『彈性規則』與持續回饋文化", ok: true, reply: "✅ 教科書級拍板！完全契合 Rudin (2019)、COVID-19 追蹤專案實證，以及 Grote (2024) 的彈性規則與試探性治理（pp. 290–293）。" }
+        ]
+      }
+    ];
+
+    // Navigation
+    function goAct(idx) {
+      state.currentAct = idx;
+      document.querySelectorAll(".act-section").forEach((s, i) => s.classList.toggle("hidden", i !== idx));
+      document.querySelectorAll("#chapter-nav .nav-pill").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+        if (i === idx) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (idx === 3) setTimeout(drawMatchLines, 60);
+      saveState();
+    }
+    document.querySelectorAll("#chapter-nav .nav-pill").forEach(b => b.addEventListener("click", () => goAct(Number(b.dataset.act))));
+
+    // Act 1
+    function renderAct1() {
+      const el = document.getElementById("flaw-list");
+      el.innerHTML = "";
+      FLAWS_DATA.forEach(item => {
+        const found = state.flawsFound.has(item.id);
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left sketch-btn p-3.5 text-sm flex items-start justify-between gap-3";
+        if (found) { btn.style.background = "var(--sage-soft)"; btn.style.borderColor = "var(--sage)"; }
+        btn.innerHTML = `<span>${item.text}</span><span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded ${found ? "bg-[var(--sage)] text-white" : "bg-[var(--paper-tint)] text-[var(--ink-muted)]"}">${found ? "✓ 已揪出" : "點擊診斷"}</span>`;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("flaw-feedback");
+          fb.classList.remove("hidden", "toast-shake"); void fb.offsetWidth;
+          fb.textContent = item.feedback;
+          if (item.isFlaw) {
+            state.flawsFound.add(item.id);
+            fb.style.borderColor = "var(--sage)"; fb.style.background = "var(--sage-soft)";
+            renderAct1(); saveState();
+          } else {
+            fb.style.borderColor = "var(--ochre)"; fb.style.background = "var(--ochre-soft)";
+            fb.classList.add("toast-shake");
+          }
+        });
+        el.appendChild(btn);
+      });
+      document.getElementById("flaw-counter").textContent = `已揪出 ${state.flawsFound.size} / 3`;
+    }
+
+    // Act 2: Spectrum + Quiz
+    function renderSimPanel() {
+      const lv = SIM_LEVELS[state.simLevel];
+      document.getElementById("adaptivity-slider").value = String(state.simLevel);
+      document.getElementById("sim-panel").innerHTML = `
+        <div class="p-3.5 rounded-lg bg-[var(--paper-card)] border border-[var(--line-ink)]">
+          <div class="text-xs font-bold uppercase" style="color:${lv.color}">${lv.label}</div>
+          <div class="text-xs text-[var(--ink-muted)] mb-2">${lv.example}</div>
+          <div class="text-xs font-bold mt-2">🎯 對 AI 結果的控制</div>
+          <p class="text-xs text-[var(--ink-muted)]">${lv.outcomeCtrl}</p>
+          <div class="text-xs font-bold mt-2">⚖️ 對 AI 結果的問責</div>
+          <p class="text-xs font-semibold">${lv.outcomeAcc}</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--paper-card)] border border-[var(--line-ink)]">
+          <div class="text-xs font-bold">⚙️ 對 AI 系統運作的控制</div>
+          <p class="text-xs text-[var(--ink-muted)] mt-1">${lv.sysCtrl}</p>
+          <div class="text-xs font-bold mt-3">⚖️ 對 AI 系統運作的問責</div>
+          <p class="text-xs font-semibold mt-1">${lv.sysAcc}</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--paper-card)] border border-[var(--line-ink)]">
+          <div class="text-xs font-bold">🏢 高階主管對支持性組織機制的問責</div>
+          <p class="text-xs text-[var(--ink-muted)] mt-1">${lv.orgAcc}</p>
+        </div>
+      `;
+    }
+    document.getElementById("adaptivity-slider").addEventListener("input", e => { state.simLevel = Number(e.target.value); renderSimPanel(); saveState(); });
+
+    function renderAct2Quiz() {
+      const wrap = document.getElementById("sim-quiz");
+      wrap.innerHTML = "";
+      SIM_QUIZ.forEach((item, qIdx) => {
+        const solved = state.simSolved.has(qIdx);
+        const box = document.createElement("div");
+        box.className = "sketch-card-soft p-4 space-y-2.5";
+        box.innerHTML = `<div class="font-bold text-sm">${item.q}</div>`;
+        const ow = document.createElement("div"); ow.className = "space-y-1.5";
+        const fb = document.createElement("div");
+        fb.className = "text-xs p-2.5 rounded " + (solved ? "bg-[var(--sage-soft)] border border-[var(--sage)]" : "hidden");
+        if (solved) fb.textContent = item.explain;
+        item.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.className = "w-full text-left sketch-btn text-xs sm:text-sm py-2 px-3";
+          if (solved && oIdx === item.answer) { b.style.background = "var(--sage-soft)"; b.style.borderColor = "var(--sage)"; }
+          b.textContent = txt;
+          b.addEventListener("click", () => {
+            fb.classList.remove("hidden", "toast-shake"); void fb.offsetWidth;
+            if (oIdx === item.answer) { state.simSolved.add(qIdx); renderAct2Quiz(); saveState(); }
+            else { fb.style.background = "var(--terracotta-soft)"; fb.style.border = "1px solid var(--terracotta)"; fb.textContent = "↺ 再滑動上方光譜對照 Table 1，換一個選項試試！"; fb.classList.add("toast-shake"); }
+          });
+          ow.appendChild(b);
+        });
+        box.appendChild(ow); box.appendChild(fb); wrap.appendChild(box);
+      });
+      document.getElementById("sim-counter").textContent = `診斷 ${state.simSolved.size} / ${SIM_QUIZ.length}`;
+    }
+
+    // Act 3: Buckets
+    let selectedCardId = null;
+    function updateBucketHighlights() {
+      const b = document.getElementById("bucket-selection-banner");
+      const zones = document.querySelectorAll(".drop-zone");
+      if (selectedCardId) {
+        const card = BUCKET_CARDS.find(c => c.id === selectedCardId);
+        b.textContent = `👇 已選取「${card.title}」，請點選下方目標分類箱`;
+        b.classList.remove("hidden");
+        zones.forEach(z => z.classList.add("ready-target"));
+      } else {
+        b.classList.add("hidden");
+        zones.forEach(z => z.classList.remove("ready-target"));
+      }
+    }
+    function attemptDrop(cardId, bucketKey) {
+      const card = BUCKET_CARDS.find(c => c.id === cardId);
+      if (!card) return;
+      const clue = document.getElementById("bucket-clue");
+      clue.classList.remove("hidden", "toast-shake"); void clue.offsetWidth;
+      if (card.target === bucketKey) {
+        state.bucketPlaced[cardId] = bucketKey; selectedCardId = null;
+        clue.style.borderColor = "var(--sage)"; clue.style.background = "var(--sage-soft)";
+        clue.textContent = `✓ 正確歸檔「${card.title}」！${card.clue}`;
+        renderAct3(); saveState();
+      } else {
+        selectedCardId = null;
+        clue.style.borderColor = "var(--terracotta)"; clue.style.background = "var(--terracotta-soft)";
+        clue.textContent = `↺ 提示：${card.clue}`;
+        clue.classList.add("toast-shake");
+        renderAct3();
+      }
+    }
+    function renderAct3() {
+      const pool = document.getElementById("bucket-pool");
+      pool.innerHTML = "";
+      document.querySelectorAll(".drop-zone .bucket-items").forEach(e => { e.innerHTML = ""; });
+      let count = 0;
+      BUCKET_CARDS.forEach(card => {
+        const pk = state.bucketPlaced[card.id];
+        if (pk) {
+          count++;
+          const zi = document.querySelector(`.drop-zone[data-bucket="${pk}"] .bucket-items`);
+          if (zi) {
+            const chip = document.createElement("div");
+            chip.className = "p-2 rounded bg-[var(--paper-card)] border border-[var(--sage)] text-xs";
+            chip.innerHTML = `<strong class="text-[var(--sage)]">✓ ${card.title}</strong><div class="text-[var(--ink-muted)] mt-0.5">${card.desc}</div>`;
+            zi.appendChild(chip);
+          }
+        } else {
+          const el = document.createElement("div");
+          el.className = "drag-card text-xs sm:text-sm" + (selectedCardId === card.id ? " selected" : "");
+          el.draggable = true;
+          el.innerHTML = `<div class="font-bold">${card.title}</div><div class="text-xs text-[var(--ink-muted)] mt-0.5">${card.desc}</div>`;
+          el.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", card.id); selectedCardId = card.id; updateBucketHighlights(); });
+          el.addEventListener("dragend", () => { selectedCardId = null; updateBucketHighlights(); });
+          el.addEventListener("click", () => { selectedCardId = selectedCardId === card.id ? null : card.id; renderAct3(); });
+          pool.appendChild(el);
+        }
+      });
+      document.getElementById("bucket-counter").textContent = `已歸檔 ${count} / ${BUCKET_CARDS.length}`;
+      updateBucketHighlights();
+    }
+    document.querySelectorAll(".drop-zone").forEach(z => {
+      z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("drag-over"); });
+      z.addEventListener("dragleave", () => z.classList.remove("drag-over"));
+      z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("drag-over"); const id = e.dataTransfer.getData("text/plain") || selectedCardId; if (id) attemptDrop(id, z.dataset.bucket); });
+      z.addEventListener("click", () => { if (selectedCardId) attemptDrop(selectedCardId, z.dataset.bucket); });
+    });
+
+    // Act 4: SVG Matching
+    let pickedLeftId = null;
+    function renderAct4() {
+      const lw = document.getElementById("match-left"), rw = document.getElementById("match-right");
+      const mb = document.getElementById("match-mobile-banner");
+      lw.innerHTML = ""; rw.innerHTML = "";
+      if (pickedLeftId) {
+        const L = MATCH_LEFT.find(x => x.id === pickedLeftId);
+        mb.textContent = `👇 已選取「${L.title}」，請點選下方對應的破局做法`;
+        mb.classList.remove("hidden");
+      } else mb.classList.add("hidden");
+
+      MATCH_LEFT.forEach((item, idx) => {
+        const mR = state.matchedPairs[item.id];
+        const rObj = mR ? MATCH_RIGHT.find(r => r.id === mR) : null;
+        const c = document.createElement("div");
+        c.className = "match-card text-sm" + (pickedLeftId === item.id ? " picking" : "") + (rObj ? " matched" : "");
+        c.dataset.leftId = item.id;
+        if (rObj) { c.style.borderColor = rObj.color; c.style.background = rObj.soft; }
+        c.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-bold">${item.title}</span>${rObj ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full text-white" style="background:${rObj.color}">配對 #${idx+1}</span>` : ""}</div><div class="text-xs text-[var(--ink-muted)] mt-0.5">${item.sub}</div>`;
+        c.addEventListener("click", () => { if (rObj) return; pickedLeftId = pickedLeftId === item.id ? null : item.id; renderAct4(); });
+        lw.appendChild(c);
+      });
+
+      MATCH_RIGHT.forEach(item => {
+        const mL = Object.keys(state.matchedPairs).find(k => state.matchedPairs[k] === item.id);
+        const lIdx = mL ? MATCH_LEFT.findIndex(x => x.id === mL) : -1;
+        const c = document.createElement("div");
+        c.className = "match-card text-xs sm:text-sm" + (mL ? " matched" : "");
+        c.dataset.rightId = item.id;
+        if (mL) { c.style.borderColor = item.color; c.style.background = item.soft; }
+        c.innerHTML = `<div class="flex items-start justify-between gap-2"><span>${item.title}</span>${mL ? `<span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full text-white" style="background:${item.color}">配對 #${lIdx+1}</span>` : ""}</div>`;
+        c.addEventListener("click", () => {
+          if (mL || !pickedLeftId) return;
+          const clue = document.getElementById("match-clue");
+          clue.classList.remove("hidden", "toast-shake"); void clue.offsetWidth;
+          if (item.matchLeft === pickedLeftId) {
+            state.matchedPairs[pickedLeftId] = item.id; pickedLeftId = null;
+            clue.style.borderColor = "var(--sage)"; clue.style.background = "var(--sage-soft)";
+            clue.textContent = "✓ 配對成功！完全吻合 Figure 1 的治理路徑。";
+            renderAct4(); saveState();
+          } else {
+            clue.style.borderColor = "var(--terracotta)"; clue.style.background = "var(--terracotta-soft)";
+            clue.textContent = "↺ 提示：區分『多方規則審議(P3)』、『讓渡控制換降險(P4)』、『沙盒與認識論橋接(P5)』與『共享規範選可懂模型(P6)』。";
+            clue.classList.add("toast-shake");
+          }
+        });
+        rw.appendChild(c);
+      });
+      document.getElementById("match-counter").textContent = `已配對 ${Object.keys(state.matchedPairs).length} / 4`;
+      requestAnimationFrame(drawMatchLines);
+    }
+
+    function drawMatchLines() {
+      const svg = document.getElementById("match-svg");
+      if (!svg || window.innerWidth < 768) return;
+      const sr = svg.getBoundingClientRect();
+      if (!sr.width || !sr.height) return;
+      svg.innerHTML = "";
+      Object.entries(state.matchedPairs).forEach(([lId, rId]) => {
+        const lEl = document.querySelector(`[data-left-id="${lId}"]`);
+        const rEl = document.querySelector(`[data-right-id="${rId}"]`);
+        const rObj = MATCH_RIGHT.find(r => r.id === rId);
+        if (!lEl || !rEl || !rObj) return;
+        const lr = lEl.getBoundingClientRect(), rr = rEl.getBoundingClientRect();
+        const y1 = lr.top + lr.height / 2 - sr.top, y2 = rr.top + rr.height / 2 - sr.top;
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", `M 0 ${y1} C ${sr.width*0.42} ${y1}, ${sr.width*0.58} ${y2}, ${sr.width} ${y2}`);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue(rObj.color.slice(4,-1)).trim() || "#6A8270");
+        p.setAttribute("stroke-width", "2.6"); p.setAttribute("stroke-dasharray", "6 4"); p.setAttribute("stroke-linecap", "round");
+        svg.appendChild(p);
+      });
+    }
+    window.addEventListener("resize", drawMatchLines);
+
+    // Act 5: RPG + Markdown
+    function renderAct5() {
+      const wrap = document.getElementById("rpg-container");
+      wrap.innerHTML = "";
+      let okCount = 0;
+      RPG_SCENARIOS.forEach(sc => {
+        const ci = state.rpgAnswers[sc.id];
+        const co = typeof ci === "number" ? sc.choices[ci] : null;
+        if (co && co.ok) okCount++;
+        const card = document.createElement("div");
+        card.className = "sketch-card-soft p-4 space-y-3";
+        card.innerHTML = `<div class="font-bold text-base">${sc.title}</div><p class="text-sm text-[var(--ink-muted)]">${sc.prompt}</p>`;
+        const btns = document.createElement("div"); btns.className = "space-y-2";
+        sc.choices.forEach((ch, idx) => {
+          const b = document.createElement("button");
+          b.className = "w-full text-left sketch-btn text-xs sm:text-sm py-2.5 px-3.5";
+          if (ci === idx) { b.style.background = ch.ok ? "var(--sage-soft)" : "var(--terracotta-soft)"; b.style.borderColor = ch.ok ? "var(--sage)" : "var(--terracotta)"; }
+          b.textContent = ch.label;
+          b.addEventListener("click", () => { state.rpgAnswers[sc.id] = idx; renderAct5(); saveState(); });
+          btns.appendChild(b);
+        });
+        card.appendChild(btns);
+        if (co) {
+          const fb = document.createElement("div");
+          fb.className = "p-3 rounded text-xs sm:text-sm border";
+          fb.style.background = co.ok ? "var(--sage-soft)" : "var(--terracotta-soft)";
+          fb.style.borderColor = co.ok ? "var(--sage)" : "var(--terracotta)";
+          fb.textContent = co.reply;
+          card.appendChild(fb);
+        }
+        wrap.appendChild(card);
+      });
+      document.getElementById("rpg-counter").textContent = `已拍板 ${okCount} / ${RPG_SCENARIOS.length}`;
+    }
+
+    function updateMarkdownPreview() {
+      const checked = Array.from(document.querySelectorAll(".md-opt:checked")).map(e => e.value);
+      const out = ["# 馴服失控的黑箱｜Grote, Parker & Crowston (2026, AMR 51:2, pp. 278–299) 實戰速查表\n"];
+      if (checked.includes("core")) {
+        out.push("## 1. 核心構念與兩大錯置",
+          "- **控制（賦能）× 問責（激勵）**：對齊才能有效緩解安全、資安與倫理風險（P1）。",
+          "- **有問責無控制**：製造道德緩衝區與自動化反諷（Air France 447、Boeing 737 Max）。",
+          "- **有控制無問責**：風險轉移與私利驅動（Google 標籤權宜封鎖）。",
+          "- **AI 兩大獨特性**：自主適應性（使用中自我重塑）＋開發與使用高度糾纏（多手問題）。\n");
+      }
+      if (checked.includes("table1")) {
+        out.push("## 2. Table 1：不同自主適應程度下的權責位移",
+          "- **低自主（規則）**：使用者控結果並負問責；開發者控系統運作；主管強化能動性。",
+          "- **中自主（凍結）**：結果問責轉由開發者承擔；使用者主管防止濫用剩餘控制權。",
+          "- **高自主（持續學習）**：使用者無控制權；開發者藉操作包絡線握部分控制並負問責（若無控制條件則上移開發者高階主管，如 OpenAI GPT-4o 案例）；雙方高階主管須建置紅隊演練、沙盒與 HRO 回饋系統。\n");
+      }
+      if (checked.includes("props")) {
+        out.push("## 3. 治理與談判命題（P3–P6）",
+          "- **P3 去中心化利害關係人治理**：以共同規則與審議取代單一核心企業支配。",
+          "- **P4 整合性談判**：讓渡部分控制換取降險；可反向調降 AI 複雜度（Amazon Alexa 棄用 LLM）。",
+          "- **P5 換位思考 × 三時態資訊共享**：前瞻建模＋即時沙盒＋回顧根因，橋接理性主義（Ground Truth）vs. 建構主義。",
+          "- **P6 問責作為共享規範**：克服權力落差（COVID-19 接觸者追蹤專案改選可解釋模型）。\n");
+      }
+      if (checked.includes("implications")) {
+        out.push("## 4. 問責三層次與實務提醒",
+          "- **可見性 / 職責 / 法律責任**：AI 或許能部分分擔前兩者，但法律責任永遠歸屬人類。",
+          "- 破除「準確度－可解釋性權衡迷思」(Rudin, 2019) 與「透明度悖論」(Leonardi & Treem, 2020)。",
+          "- 做到「真正共享責任」，而非「稀釋責任」。");
+      }
+      document.getElementById("md-preview").value = out.join("\n");
+    }
+    document.querySelectorAll(".md-opt").forEach(cb => cb.addEventListener("change", updateMarkdownPreview));
+    document.getElementById("btn-copy-md").addEventListener("click", async () => {
+      const t = document.getElementById("md-preview").value, s = document.getElementById("md-status");
+      try { await navigator.clipboard.writeText(t); s.textContent = "✓ 已複製！"; } catch { document.getElementById("md-preview").select(); document.execCommand("copy"); s.textContent = "✓ 已複製！"; }
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
+    document.getElementById("btn-dl-md").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([document.getElementById("md-preview").value], { type: "text/markdown;charset=utf-8" }));
+      a.download = "grote_2026_cheatsheet.md"; a.click();
+    });
+
+    // Progress & Theme & Popover
+    function updateProgressUI() {
+      const flags = [
+        state.flawsFound.size >= 3,
+        state.simSolved.size >= SIM_QUIZ.length,
+        Object.keys(state.bucketPlaced).length >= BUCKET_CARDS.length,
+        Object.keys(state.matchedPairs).length >= 4,
+        RPG_SCENARIOS.every(sc => typeof state.rpgAnswers[sc.id] === "number" && sc.choices[state.rpgAnswers[sc.id]].ok)
+      ];
+      document.getElementById("overall-progress-badge").textContent = `進度 ${flags.filter(Boolean).length} / 5 幕`;
+      flags.forEach((d, i) => {
+        const nb = document.querySelector(`#chapter-nav .nav-pill[data-act="${i}"]`);
+        if (nb) nb.classList.toggle("done", d);
+        const bg = document.getElementById(`badge-act-${i}`);
+        if (bg) bg.classList.toggle("hidden", !d);
+      });
+    }
+
+    function applyTheme() {
+      const dark = state.theme === "dark";
+      document.documentElement.classList.toggle("dark-sketch", dark);
+      document.getElementById("theme-toggle").textContent = dark ? "☀️ 暖色紙" : "🌙 夜讀紙";
+      setTimeout(drawMatchLines, 50);
+    }
+    document.getElementById("theme-toggle").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); saveState(); });
+
+    const saveBtn = document.getElementById("save-menu-btn"), savePop = document.getElementById("save-popover"), saveFb = document.getElementById("save-feedback");
+    saveBtn.addEventListener("click", e => { e.stopPropagation(); const h = savePop.classList.toggle("hidden"); saveBtn.setAttribute("aria-expanded", String(!h)); });
+    document.addEventListener("click", e => { if (!savePop.contains(e.target) && e.target !== saveBtn) { savePop.classList.add("hidden"); saveBtn.setAttribute("aria-expanded", "false"); } });
+    document.getElementById("btn-copy-link").addEventListener("click", async () => {
+      try { history.replaceState(null, "", "#s=" + encodeURIComponent(encodeHash(state))); await navigator.clipboard.writeText(location.href); saveFb.textContent = "✓ 已複製含進度的連結！"; }
+      catch { saveFb.textContent = "✓ 已更新網址列，請直接複製。"; }
+    });
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(serializeState(state), null, 2)], { type: "application/json" }));
+      a.download = "grote_2026_progress.json"; a.click();
+      saveFb.textContent = "✓ 已匯出進度檔。";
+    });
+    document.getElementById("input-import-json").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = deserializeState(JSON.parse(r.result)); initAll(); saveState(); saveFb.textContent = "✓ 已載入進度檔！"; } catch { saveFb.textContent = "⚠ 格式無效。"; } };
+      r.readAsText(f);
+    });
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (!confirm("確定重置全部進度嗎？")) return;
+      state = createDefaultState(); try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      history.replaceState(null, "", location.pathname + location.search);
+      initAll(); saveState(); saveFb.textContent = "↺ 已重置。";
+    });
+
+    function initAll() {
+      applyTheme(); renderAct1(); renderSimPanel(); renderAct2Quiz(); renderAct3(); renderAct4(); renderAct5(); updateMarkdownPreview(); goAct(state.currentAct); updateProgressUI();
+    }
+    initAll();
+  </script>
+</body>
+</html>
