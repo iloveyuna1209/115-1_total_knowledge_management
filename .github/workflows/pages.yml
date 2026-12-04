@@ -26,13 +26,15 @@ jobs:
           for root, dirs, files in os.walk('.'):
               dirs[:] = sorted([d for d in dirs if not d.startswith('.')])
               for f in sorted(files):
-                  if f.endswith('.html') and not (root == '.' and f == 'index.html'):
+                  if f == 'index.html' and root != '.':
                       p = os.path.join(root, f).lstrip('./').replace('\\', '/')
                       text = open(p, encoding='utf-8', errors='ignore').read()
                       m = re.search(r'<title>(.*?)</title>', text, re.S | re.I)
                       title = html.escape(m.group(1).strip()) if m else p
-                      href = './' + p[:-10] if p.endswith('/index.html') else './' + p
-                      items.append(f'<a class="card" href="{href}"><div class="t">{title}</div><div class="p">{p}</div></a>')
+                      href = './' + p[:-10]
+                      has_qa = os.path.exists(os.path.join(root, 'qa.html'))
+                      qa_badge = '<span style="display:inline-block;margin-left:8px;padding:1px 8px;font-size:11px;border:1.2px solid #4A453E;border-radius:999px;background:#F4ECD7;font-weight:700;vertical-align:middle;">含 💬 討論筆記</span>' if has_qa else ''
+                      items.append(f'<a class="card" href="{href}"><div class="t">{title}{qa_badge}</div><div class="p">{p[:-10]}</div></a>')
           cards = ''.join(items) if items else '<p style="color:#6c675e">尚無互動簡報頁面。</p>'
           page = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
