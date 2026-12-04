@@ -1131,5 +1131,20 @@
     }
     initAll();
   </script>
+<!-- Auto-injected Portal Home Link -->
+<style data-portal-home-style="true">
+  .portal-home-fab {
+    position: fixed; left: 18px; bottom: 18px; z-index: 9998;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background: #fcfbf7; color: #35322d;
+    border: 2px solid #4a453e; border-radius: 999px;
+    font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
+    font-size: 13.5px; font-weight: 700; text-decoration: none;
+    box-shadow: 3px 3px 0 rgba(53,50,45,0.22); transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .portal-home-fab:hover { background: #35322d; color: #fcfbf7; transform: translate(-1px, -1px); }
+  @media print { .portal-home-fab { display: none !important; } }
+</style>
+<a class="portal-home-fab" data-portal-home-injected="true" href="../../" title="返回總目錄">🏠 返回總目錄</a>
 </body>
 </html>
